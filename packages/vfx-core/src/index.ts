@@ -7,3 +7,5 @@ export * from './webgl-engine.js';
 export * from './spritesheet.js';
 export * from './codegen.js';
 export * from './effects/index.js';
+export * from './sfx/index.js';
+export * from './juice/index.js';

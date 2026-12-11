@@ -12,17 +12,22 @@ import {
   Sparkles,
   Sun,
   Swords,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   ALL_CANVAS_EFFECTS,
+  ALL_SFX_PRESETS,
   coinBurst,
   confettiCelebration,
+  createSFX,
   createShaderVFX,
   createVFX,
   fireExplosion,
   hitImpact,
   lightningBolt,
   swordSlash,
+  VFX_DEFAULT_SFX,
 } from '@vfx-vault/core';
 import type {
   CanvasEffectDef,
@@ -68,9 +73,12 @@ export function LiveStage({ effect, params, triggerNonce }: LiveStageProps) {
 
   const engine2dRef = useRef<ReturnType<typeof createVFX> | null>(null);
   const engineGlRef = useRef<WebGLVFXEngine | null>(null);
+  const sfxRef = useRef<ReturnType<typeof createSFX> | null>(null);
+  const comboStepRef = useRef(0);
 
   const [bg, setBg] = useState<StageBackground>('dark-grid');
   const [autoLoop, setAutoLoop] = useState(true);
+  const [soundOn, setSoundOn] = useState(true);
   const [timeScale, setTimeScale] = useState(1);
   const [quality, setQuality] = useState<VFXQuality>('high');
   const [stats, setStats] = useState<VFXStats>({
@@ -86,10 +94,33 @@ export function LiveStage({ effect, params, triggerNonce }: LiveStageProps) {
   const paramsRef = useRef(params);
   const timeScaleRef = useRef(timeScale);
   const autoLoopRef = useRef(autoLoop);
+  const soundOnRef = useRef(soundOn);
   effectRef.current = effect;
   paramsRef.current = params;
   timeScaleRef.current = timeScale;
   autoLoopRef.current = autoLoop;
+  soundOnRef.current = soundOn;
+
+  useEffect(() => {
+    const sfx = createSFX();
+    sfx.registerAll(ALL_SFX_PRESETS);
+    sfxRef.current = sfx;
+    return () => {
+      sfx.destroy();
+      sfxRef.current = null;
+    };
+  }, []);
+
+  const playPairedSfx = useCallback((effectId: string, curParams?: VFXParamValues) => {
+    if (!soundOnRef.current || !sfxRef.current) return;
+    let sfxId = VFX_DEFAULT_SFX[effectId];
+    if (effectId === 'answer-feedback' && curParams?.mode === 'wrong') {
+      sfxId = 'answer-wrong';
+    }
+    if (!sfxId) return;
+    const step = effectId === 'coin-burst' || effectId === 'tile-match' ? (comboStepRef.current++ % 7) : 0;
+    sfxRef.current.play(sfxId, { comboStep: step, pitchJitter: 25 });
+  }, []);
 
   // WebGL playback state
   const glStateRef = useRef<{
@@ -223,40 +254,51 @@ export function LiveStage({ effect, params, triggerNonce }: LiveStageProps) {
     if (engine2dRef.current) engine2dRef.current.quality = quality;
   }, [quality]);
 
-  const fireCurrentAt = useCallback((clientX?: number, clientY?: number) => {
-    const cur = effectRef.current;
-    const stage = stageRef.current;
-    const eng2d = engine2dRef.current;
-    if (!stage || !eng2d) return;
+  const fireCurrentAt = useCallback(
+    (clientX?: number, clientY?: number, withSound = false) => {
+      const cur = effectRef.current;
+      const stage = stageRef.current;
+      const eng2d = engine2dRef.current;
+      if (!stage || !eng2d) return;
 
-    const rect = stage.getBoundingClientRect();
-    const x = clientX !== undefined ? clientX - rect.left : rect.width * 0.5;
-    const y = clientY !== undefined ? clientY - rect.top : rect.height * 0.5;
+      const rect = stage.getBoundingClientRect();
+      const x = clientX !== undefined ? clientX - rect.left : rect.width * 0.5;
+      const y = clientY !== undefined ? clientY - rect.top : rect.height * 0.5;
 
-    if (cur.renderer === 'canvas2d') {
-      if (cur.continuous) {
-        eng2d.clear();
+      if (cur.renderer === 'canvas2d') {
+        if (cur.continuous) {
+          eng2d.clear();
+        }
+        eng2d.play(cur, { x, y, params: paramsRef.current });
+      } else {
+        glStateRef.current = {
+          age: 0,
+          x: Math.max(0.05, Math.min(0.95, x / Math.max(1, rect.width))),
+          y: Math.max(0.05, Math.min(0.95, y / Math.max(1, rect.height))),
+          active: true,
+        };
       }
-      eng2d.play(cur, { x, y, params: paramsRef.current });
-    } else {
-      glStateRef.current = {
-        age: 0,
-        x: Math.max(0.05, Math.min(0.95, x / Math.max(1, rect.width))),
-        y: Math.max(0.05, Math.min(0.95, y / Math.max(1, rect.height))),
-        active: true,
-      };
-    }
-  }, []);
 
-  const fireCombo = useCallback((def: CanvasEffectDef) => {
-    const eng2d = engine2dRef.current;
-    const stage = stageRef.current;
-    if (!eng2d || !stage) return;
-    const rect = stage.getBoundingClientRect();
-    const x = rect.width * (0.35 + Math.random() * 0.3);
-    const y = rect.height * (0.35 + Math.random() * 0.3);
-    eng2d.play(def, { x, y });
-  }, []);
+      if (withSound) {
+        playPairedSfx(cur.id, paramsRef.current);
+      }
+    },
+    [playPairedSfx],
+  );
+
+  const fireCombo = useCallback(
+    (def: CanvasEffectDef) => {
+      const eng2d = engine2dRef.current;
+      const stage = stageRef.current;
+      if (!eng2d || !stage) return;
+      const rect = stage.getBoundingClientRect();
+      const x = rect.width * (0.35 + Math.random() * 0.3);
+      const y = rect.height * (0.35 + Math.random() * 0.3);
+      eng2d.play(def, { x, y });
+      playPairedSfx(def.id);
+    },
+    [playPairedSfx],
+  );
 
   const handleClear = useCallback(() => {
     engine2dRef.current?.clear();
@@ -306,7 +348,7 @@ export function LiveStage({ effect, params, triggerNonce }: LiveStageProps) {
 
       if (e.code === 'Space') {
         e.preventDefault();
-        fireCurrentAt();
+        fireCurrentAt(undefined, undefined, true);
       } else if (e.key === 'c' || e.key === 'C') {
         handleClear();
       } else {
@@ -340,7 +382,7 @@ export function LiveStage({ effect, params, triggerNonce }: LiveStageProps) {
         ref={stageRef}
         onPointerDown={(e) => {
           setHasInteracted(true);
-          fireCurrentAt(e.clientX, e.clientY);
+          fireCurrentAt(e.clientX, e.clientY, true);
         }}
         className={`flex-1 relative cursor-crosshair overflow-hidden transition-colors duration-300 ${bgClass}`}
       >
@@ -501,11 +543,25 @@ export function LiveStage({ effect, params, triggerNonce }: LiveStageProps) {
           <div className="flex items-center gap-1.5 bg-[#0e1018]/92 border border-studio-border rounded-xl px-2 py-1.5 backdrop-blur-md shadow-2xl">
             <button
               type="button"
-              onClick={() => fireCurrentAt()}
+              onClick={() => fireCurrentAt(undefined, undefined, true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/25 transition active:scale-95"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Bắn VFX</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSoundOn((v) => !v)}
+              title="Bật/tắt âm thanh SFX tổng hợp đi kèm khi click hoặc nhấn Space"
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                soundOn
+                  ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+                  : 'bg-studio-card text-zinc-500 border-studio-border hover:text-zinc-300'
+              }`}
+            >
+              {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">SFX</span>
             </button>
 
             <button

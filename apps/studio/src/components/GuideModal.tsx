@@ -20,10 +20,10 @@ export function GuideModal({ open, onClose }: GuideModalProps) {
         <div className="px-5 py-4 border-b border-studio-border flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-white">
-              Hướng dẫn dùng kho VFX Vault cho mọi dự án game
+              Hướng dẫn dùng kho VFX & Juice Vault v2.0 (55 Tài nguyên Game)
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Tách biệt hoàn toàn VFX Core (0 dependency) khỏi Web Studio • Nhẹ ~1–6 KB
+              23 VFX (Canvas 2D + WebGL) • 20 SFX Synth (Web Audio + WAV) • 12 Motion/UI/Screen Juice — 0 Dependency
             </p>
           </div>
           <button
@@ -65,9 +65,11 @@ playSwordSlash(document.getElementById('game-board'), 420, 260, {
             <pre className="p-3 rounded-lg bg-[#07080d] border border-studio-border font-mono text-[11px] text-indigo-300 overflow-x-auto">{`# Chạy trong thư mục dự án game của bạn (VD: c:\\cty\\sena_new_x2)
 npm install file:../vfx-vault/packages/vfx-core
 
-// Sau đó gọi cực gọn bằng React Hook hoặc Vanilla JS:
-import { useVFX } from '@vfx-vault/core/react';
-import { coinBurst, answerFeedback } from '@vfx-vault/core';`}</pre>
+// Gọi trọn bộ VFX + SFX + Game Feel Motion chỉ từ 1 kho siêu nhẹ:
+import { createVFX, createSFX, swordSlash, swordWhooshSfx, triggerHitFeedback } from '@vfx-vault/core';
+vfx.play(swordSlash, { x: 400, y: 260, params: { color: '#fb923c' } });
+sfx.play(swordWhooshSfx, { pitchJitter: 25 });
+triggerHitFeedback(enemyEl, { hitStopMs: 55, knockback: 28 });`}</pre>
           </section>
 
           {/* Method 3 */}

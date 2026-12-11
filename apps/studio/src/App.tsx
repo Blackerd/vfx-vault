@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ALL_EFFECTS, ALL_WEBGL_EFFECTS } from '@vfx-vault/core';
+import { ALL_EFFECTS, ALL_SFX_PRESETS, JUICE_PRESETS } from '@vfx-vault/core';
 import type { VFXCategory, VFXEffectDef, VFXGenre, VFXParamValues, VFXRenderer } from '@vfx-vault/core';
 import { CatalogSidebar } from './components/CatalogSidebar';
 import { GalleryView } from './components/GalleryView';
@@ -7,7 +7,9 @@ import { GuideModal } from './components/GuideModal';
 import { Header } from './components/Header';
 import type { StudioView } from './components/Header';
 import { InspectorPanel } from './components/InspectorPanel';
+import { JuiceStudioView } from './components/JuiceStudioView';
 import { LiveStage } from './components/LiveStage';
+import { SFXStudioView } from './components/SFXStudioView';
 
 function buildDefaultParams(effect: VFXEffectDef): VFXParamValues {
   const out: VFXParamValues = {};
@@ -24,7 +26,6 @@ export default function App() {
   const [rendererFilter, setRendererFilter] = useState<VFXRenderer | 'all'>('all');
   const [guideOpen, setGuideOpen] = useState(false);
 
-  // Store tweaked parameters per effect ID during session
   const [paramsMap, setParamsMap] = useState<Record<string, VFXParamValues>>(() =>
     Object.fromEntries(ALL_EFFECTS.map((e) => [e.id, buildDefaultParams(e)])),
   );
@@ -102,12 +103,13 @@ export default function App() {
       <Header
         view={view}
         onViewChange={setView}
-        totalCount={ALL_EFFECTS.length}
-        webglCount={ALL_WEBGL_EFFECTS.length}
+        vfxCount={ALL_EFFECTS.length}
+        sfxCount={ALL_SFX_PRESETS.length}
+        juiceCount={JUICE_PRESETS.length}
         onOpenGuide={() => setGuideOpen(true)}
       />
 
-      {view === 'studio' ? (
+      {view === 'studio' && (
         <div className="flex-1 flex min-h-0 overflow-hidden">
           <CatalogSidebar
             effects={filteredEffects}
@@ -138,7 +140,13 @@ export default function App() {
             onReset={handleReset}
           />
         </div>
-      ) : (
+      )}
+
+      {view === 'sfx' && <SFXStudioView />}
+
+      {view === 'juice' && <JuiceStudioView />}
+
+      {view === 'gallery' && (
         <GalleryView
           effects={filteredEffects}
           allEffectsCount={ALL_EFFECTS.length}
