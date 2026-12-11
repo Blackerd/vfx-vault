@@ -3,10 +3,28 @@ import { combatEffects, fireExplosion, hitImpact, laserBeam, lightningBolt, swor
 import { environmentEffects, firefliesAmbient, sakuraPetals, weatherRain } from './environment.js';
 import { answerFeedback, feedbackEffects, tapRipple, tileMatch } from './feedback.js';
 import { frostShatter, healAura, magicCircle, magicEffects, poisonCloud } from './magic.js';
+import {
+  boosterRocket,
+  colorBombZap,
+  iceLockBreak,
+  lineClearSweep,
+  mergeFusionBurst,
+  puzzleEffects,
+  starRatingBurst,
+  tileHintSparkle,
+} from './puzzle.js';
 import { coinBurst, confettiCelebration, floatingDamage, gachaReveal, levelUp, rewardEffects } from './rewards.js';
 import { arcanePortal, energyShield, plasmaShockwave, shaderEffects } from './shaders.js';
 
 export {
+  // Puzzle 2D
+  lineClearSweep,
+  colorBombZap,
+  iceLockBreak,
+  boosterRocket,
+  mergeFusionBurst,
+  tileHintSparkle,
+  starRatingBurst,
   // Combat
   swordSlash,
   hitImpact,
@@ -39,6 +57,7 @@ export {
 };
 
 export const ALL_CANVAS_EFFECTS: CanvasEffectDef[] = [
+  ...puzzleEffects,
   ...combatEffects,
   ...magicEffects,
   ...rewardEffects,
@@ -49,6 +68,7 @@ export const ALL_CANVAS_EFFECTS: CanvasEffectDef[] = [
 export const ALL_WEBGL_EFFECTS: WebGLEffectDef[] = [...shaderEffects];
 
 export const ALL_EFFECTS: VFXEffectDef[] = [
+  ...puzzleEffects,
   ...combatEffects,
   ...magicEffects,
   arcanePortal,
@@ -65,6 +85,7 @@ export const EFFECT_BY_ID: Record<string, VFXEffectDef> = Object.fromEntries(
 
 export const VFX_CATEGORIES: Array<{ id: VFXCategory | 'all'; label: string; labelVi: string }> = [
   { id: 'all', label: 'All Effects', labelVi: 'Tất cả' },
+  { id: 'puzzle', label: 'Puzzle 2D', labelVi: 'Puzzle 2D' },
   { id: 'combat', label: 'Combat & Action', labelVi: 'Chiến đấu' },
   { id: 'magic', label: 'Magic & Elemental', labelVi: 'Phép thuật' },
   { id: 'rewards', label: 'UI & Rewards', labelVi: 'Phần thưởng / UI' },

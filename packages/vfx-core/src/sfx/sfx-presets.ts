@@ -591,6 +591,15 @@ export const SFX_CATEGORIES: Array<{ id: SFXCategory | 'all'; labelVi: string }>
  * immediately plays matching procedural sound with zero extra wiring!
  */
 export const VFX_DEFAULT_SFX: Record<string, string> = {
+  // Puzzle 2D
+  'line-clear-sweep': 'laser-pew',
+  'color-bomb-zap': 'lightning-zap',
+  'ice-lock-break': 'frost-crack',
+  'booster-rocket': 'sword-whoosh',
+  'merge-fusion-burst': 'coin-pickup',
+  'tile-hint-sparkle': 'heal-chime',
+  'star-rating-burst': 'level-up-fanfare',
+  // Combat & Action
   'sword-slash': 'sword-whoosh',
   'hit-impact': 'hit-punch',
   'fire-explosion': 'explosion-boom',

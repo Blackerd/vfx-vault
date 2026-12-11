@@ -1,4 +1,4 @@
-import { Flame, Gift, Layers, Search, Sparkles, Swords, Trees, Zap } from 'lucide-react';
+import { Flame, Gift, Grid3X3, Layers, Search, Sparkles, Swords, Trees, Zap } from 'lucide-react';
 import { VFX_CATEGORIES, VFX_GENRES } from '@vfx-vault/core';
 import type { VFXCategory, VFXEffectDef, VFXGenre, VFXRenderer } from '@vfx-vault/core';
 
@@ -19,6 +19,7 @@ interface CatalogSidebarProps {
 
 const CAT_ICONS: Record<VFXCategory | 'all', typeof Sparkles> = {
   all: Layers,
+  puzzle: Grid3X3,
   combat: Swords,
   magic: Flame,
   rewards: Gift,

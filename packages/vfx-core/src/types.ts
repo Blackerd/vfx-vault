@@ -1,4 +1,4 @@
-export type VFXCategory = 'combat' | 'magic' | 'rewards' | 'feedback' | 'environment';
+export type VFXCategory = 'puzzle' | 'combat' | 'magic' | 'rewards' | 'feedback' | 'environment';
 
 export type VFXGenre =
   | 'RPG'

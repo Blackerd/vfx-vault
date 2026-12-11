@@ -1,11 +1,12 @@
-# VFX & Juice Vault v2.1 — Kho Tài Nguyên Game Feel Siêu Nhẹ (63 Procedural Assets)
+# VFX & Juice Vault v2.2 — Kho Tài Nguyên Game Feel Siêu Nhẹ (70 Procedural Assets)
 
 Kho tài nguyên Game cá nhân theo triết lý **Procedural-First (0 KB ảnh nặng, 0 KB file MP3)** — chỉnh màu, tốc độ, cao độ, độ nảy ngay trên Studio để biến tấu thành tài nguyên mới và **copy 1 file JS / import `@vfx-vault/core` / xuất PNG Spritesheet / xuất `.wav`** cho mọi dự án game.
 
-## Có gì trong kho (63 tài nguyên — 0 dependency)?
+## Có gì trong kho (70 tài nguyên — 0 dependency)?
 
-1. **23 Game VFX** (`packages/vfx-core/src/effects/`):
-   - **20 Canvas 2D Procedural** (Zero-GC Object Pool 3.000 hạt + Offscreen Glow Cache): Chiến đấu, Phép thuật, Phần thưởng/Gacha, Tương tác/EdTech, Môi trường.
+1. **30 Game VFX** (`packages/vfx-core/src/effects/`):
+   - **Puzzle 2D (7):** Quét nổ hàng/cột/chữ thập, Bom cầu vồng phóng tia, Phá khối băng/thùng gỗ, Tên lửa đôi Booster, Hào quang hợp nhất 2048/Merge, Viền sao gợi ý ô (Loop), Nổ sao đánh giá 1–3 sao.
+   - **20 Canvas 2D Procedural khác** (Zero-GC Object Pool 3.000 hạt + Offscreen Glow Cache): Chiến đấu, Phép thuật, Phần thưởng/Gacha, Tương tác/EdTech, Môi trường.
    - **3 WebGL GLSL Shaders**: *Arcane Vortex Portal*, *Hex Energy Shield*, *Chromatic Plasma Shockwave*.
    - Hỗ trợ **bật âm thanh SFX ghép cặp tự động** khi test trên sân khấu + **Xuất PNG Spritesheet & JSON Atlas** cho Unity/Godot/Cocos/Phaser.
 
