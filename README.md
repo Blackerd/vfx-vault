@@ -1,8 +1,8 @@
-# VFX & Juice Vault v2.0 — Kho Tài Nguyên Game Feel Siêu Nhẹ (55 Procedural Assets)
+# VFX & Juice Vault v2.1 — Kho Tài Nguyên Game Feel Siêu Nhẹ (63 Procedural Assets)
 
 Kho tài nguyên Game cá nhân theo triết lý **Procedural-First (0 KB ảnh nặng, 0 KB file MP3)** — chỉnh màu, tốc độ, cao độ, độ nảy ngay trên Studio để biến tấu thành tài nguyên mới và **copy 1 file JS / import `@vfx-vault/core` / xuất PNG Spritesheet / xuất `.wav`** cho mọi dự án game.
 
-## Có gì trong kho (55 tài nguyên — 0 dependency)?
+## Có gì trong kho (63 tài nguyên — 0 dependency)?
 
 1. **23 Game VFX** (`packages/vfx-core/src/effects/`):
    - **20 Canvas 2D Procedural** (Zero-GC Object Pool 3.000 hạt + Offscreen Glow Cache): Chiến đấu, Phép thuật, Phần thưởng/Gacha, Tương tác/EdTech, Môi trường.
@@ -13,10 +13,11 @@ Kho tài nguyên Game cá nhân theo triết lý **Procedural-First (0 KB ảnh 
    - Tổng hợp âm thanh tức thời 0ms bằng **Web Audio API** (Oscillator + Filtered Noise + Musical Arpeggio), hỗ trợ **leo cao độ theo combo (`comboStep`)** cho Coin/Puzzle/Click.
    - Hiển thị **Waveform thật** trên Studio, copy 1 file JS tự chạy hoặc **Xuất file `.wav` (16-bit PCM 44.1kHz)** cho Unity/Godot/Mobile.
 
-3. **12 Motion, UI HUD & Screen Juice** (`packages/vfx-core/src/juice/`):
-   - **Chuyển động & Lực:** Squash & Stretch đàn hồi, Idle Breathing & Float, Hit-Stop + White Flash + Knockback, Thẻ bài 3D Tilt & Holo Foil, Rương Lắc Lấy Đà & Bật Mở.
-   - **UI & HUD Game:** Thanh máu 2 lớp trượt đuổi (AAA Delayed HP Bar), Bộ đếm Xu/Điểm cuộn bật nảy (Rolling Counter), Hội thoại Typewriter + Từ khóa uốn sóng, Chuyển cảnh Procedural (Iris / Diagonal / Shutters / Diamond).
-   - **Hậu kỳ màn hình:** Viền đập nhịp Low-HP Vignette, Vệt tốc độ Anime Speed Lines, RGB Chromatic Glitch.
+3. **20 Motion, 2D Puzzle, UI HUD & Screen Juice** (`packages/vfx-core/src/juice/`):
+   - **Puzzle 2D (8):** Đổi ô Match-3 vòng cung & bật lại khi sai, Rơi trọng lực & nảy đáp đất Cascade, Hợp nhất 2048/Merge, Gợi ý Idle rung lắc, Nhấc khối & hít vào lưới (Drag & Snap), Lắc ngang từ chối nước đi sai, Sóng Domino lan tỏa toàn bảng 5×5, Biểu ngữ Combo bùng nổ.
+   - **Chuyển động & Lực (5):** Squash & Stretch đàn hồi, Idle Breathing & Float, Hit-Stop + White Flash + Knockback, Thẻ bài 3D Tilt & Holo Foil, Rương Lắc Lấy Đà & Bật Mở.
+   - **UI & HUD Game (4):** Thanh máu 2 lớp trượt đuổi (AAA Delayed HP Bar), Bộ đếm Xu/Điểm cuộn bật nảy (Rolling Counter), Hội thoại Typewriter + Từ khóa uốn sóng, Chuyển cảnh Procedural (Iris / Diagonal / Shutters / Diamond).
+   - **Hậu kỳ màn hình (3):** Viền đập nhịp Low-HP Vignette, Vệt tốc độ Anime Speed Lines, RGB Chromatic Glitch.
 
 ## Khởi chạy Studio
 

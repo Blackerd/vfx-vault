@@ -29,6 +29,7 @@ import type {
   JuicePreset,
   VFXParamValues,
 } from '@vfx-vault/core';
+import { PuzzleSandboxes } from './PuzzleSandboxes';
 
 function buildDefaults(preset: JuicePreset): VFXParamValues {
   const out: VFXParamValues = {};
@@ -396,6 +397,11 @@ export function JuiceStudioView() {
 
         {/* Live Interactive Playground per Preset */}
         <div className="flex-1 flex items-center justify-center py-6">
+          {/* 2D Puzzle Motions (8 interactive puzzle sandboxes) */}
+          {selected.category === 'puzzle' && (
+            <PuzzleSandboxes presetId={selected.id} params={params} sfx={sfxRef.current} />
+          )}
+
           {/* 1. Squash & Stretch */}
           {selected.id === 'squash-stretch' && (
             <div className="text-center space-y-5">

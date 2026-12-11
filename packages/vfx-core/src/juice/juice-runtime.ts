@@ -105,3 +105,130 @@ export function createHitStopController() {
     },
   };
 }
+
+/** 2D Puzzle: Curved Arc Swap between two DOM/UI tiles (or invalid bounce-back!) */
+export function triggerTileSwap(
+  elA: HTMLElement | null,
+  elB: HTMLElement | null,
+  options: { dx: number; dy: number; duration?: number; arcLift?: number; liftScale?: number; invalid?: boolean },
+): void {
+  if (!elA || !elB || typeof elA.animate !== 'function') return;
+  const dur = options.duration ?? 260;
+  const lift = options.arcLift ?? 16;
+  const sc = options.liftScale ?? 1.14;
+  const { dx, dy } = options;
+
+  if (options.invalid) {
+    elA.animate(
+      [
+        { transform: 'translate(0, 0) scale(1)' },
+        { transform: `translate(${dx * 0.42}px, ${dy * 0.42}px) scale(${sc})`, offset: 0.42 },
+        { transform: `translate(${-dx * 0.08}px, ${-dy * 0.08}px) scale(0.96)`, offset: 0.78 },
+        { transform: 'translate(0, 0) scale(1)' },
+      ],
+      { duration: Math.round(dur * 1.15), easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)' },
+    );
+    elB.animate(
+      [
+        { transform: 'translate(0, 0) scale(1)' },
+        { transform: `translate(${-dx * 0.42}px, ${-dy * 0.42}px) scale(0.95)`, offset: 0.42 },
+        { transform: `translate(${dx * 0.08}px, ${dy * 0.08}px) scale(1.02)`, offset: 0.78 },
+        { transform: 'translate(0, 0) scale(1)' },
+      ],
+      { duration: Math.round(dur * 1.15), easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)' },
+    );
+    return;
+  }
+
+  elA.animate(
+    [
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift}px) scale(${sc})`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1)` },
+    ],
+    { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  );
+  elB.animate(
+    [
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${-dx * 0.5}px, ${-dy * 0.5 + lift * 0.6}px) scale(0.92)`, offset: 0.5 },
+      { transform: `translate(${-dx}px, ${-dy}px) scale(1)` },
+    ],
+    { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  );
+}
+
+/** 2D Puzzle: Gravity Fall + Impact Squash Bounce */
+export function triggerGravityDrop(
+  el: HTMLElement | null,
+  options: { dropHeight?: number; duration?: number; delay?: number; landSquash?: number } = {},
+): Animation | null {
+  if (!el || typeof el.animate !== 'function') return null;
+  const h = options.dropHeight ?? 165;
+  const dur = options.duration ?? 520;
+  const sq = options.landSquash ?? 1.2;
+  const invSq = Number((1 / Math.sqrt(sq)).toFixed(3));
+
+  return el.animate(
+    [
+      { transform: `translateY(${-h}px) scale(0.92, 1.12)`, opacity: 0 },
+      { transform: `translateY(${-h * 0.65}px) scale(0.94, 1.08)`, opacity: 1, offset: 0.14 },
+      { transform: `translateY(0px) scale(${sq}, ${invSq})`, opacity: 1, offset: 0.58 },
+      { transform: `translateY(-14px) scale(${invSq}, ${sq})`, opacity: 1, offset: 0.76 },
+      { transform: 'translateY(0px) scale(1.06, 0.95)', opacity: 1, offset: 0.89 },
+      { transform: 'translateY(0px) scale(1, 1)', opacity: 1 },
+    ],
+    { duration: dur, delay: options.delay ?? 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+  );
+}
+
+/** 2D Puzzle: Invalid Move Damped Horizontal Shake */
+export function triggerInvalidShake(
+  el: HTMLElement | null,
+  options: { amplitude?: number; duration?: number; flashColor?: string } = {},
+): Animation | null {
+  if (!el || typeof el.animate !== 'function') return null;
+  const a = options.amplitude ?? 12;
+  const dur = options.duration ?? 360;
+  const col = options.flashColor ?? '#ef4444';
+
+  return el.animate(
+    [
+      { transform: 'translateX(0)', boxShadow: `0 0 0 0 ${col}00` },
+      { transform: `translateX(${-a}px)`, boxShadow: `0 0 0 2px ${col}`, offset: 0.18 },
+      { transform: `translateX(${a * 0.85}px)`, boxShadow: `0 0 0 2px ${col}`, offset: 0.38 },
+      { transform: `translateX(${-a * 0.6}px)`, boxShadow: `0 0 0 2px ${col}aa`, offset: 0.58 },
+      { transform: `translateX(${a * 0.35}px)`, boxShadow: `0 0 0 1px ${col}55`, offset: 0.78 },
+      { transform: 'translateX(0)', boxShadow: `0 0 0 0 ${col}00` },
+    ],
+    { duration: dur, easing: 'ease-out' },
+  );
+}
+
+/** 2D Puzzle: Radial Domino Ripple Wave across an array of grid tile elements */
+export function triggerBoardRipple(
+  tiles: Array<{ el: HTMLElement | null; row: number; col: number }>,
+  originRow: number,
+  originCol: number,
+  options: { waveSpeedMs?: number; popScale?: number; liftPx?: number; color?: string } = {},
+): void {
+  const stepMs = options.waveSpeedMs ?? 65;
+  const pop = options.popScale ?? 1.24;
+  const lift = options.liftPx ?? 10;
+  const color = options.color ?? '#38bdf8';
+
+  for (const t of tiles) {
+    if (!t.el || typeof t.el.animate !== 'function') continue;
+    const dist = Math.hypot(t.row - originRow, t.col - originCol);
+    const delay = Math.round(dist * stepMs);
+    t.el.animate(
+      [
+        { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 transparent' },
+        { transform: `translateY(${-lift}px) scale(${pop})`, boxShadow: `0 0 20px ${color}99`, offset: 0.38 },
+        { transform: 'translateY(2px) scale(0.95)', offset: 0.72 },
+        { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 transparent' },
+      ],
+      { duration: 420, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+  }
+}

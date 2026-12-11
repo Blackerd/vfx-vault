@@ -1,6 +1,6 @@
 import type { VFXParamSchema, VFXParamValues, VFXVariant } from '../types.js';
 
-export type JuiceCategory = 'motion' | 'hud' | 'screen';
+export type JuiceCategory = 'puzzle' | 'motion' | 'hud' | 'screen';
 
 export interface JuicePreset {
   id: string;
@@ -14,6 +14,159 @@ export interface JuicePreset {
 }
 
 export const JUICE_PRESETS: JuicePreset[] = [
+  // ==================== 2D PUZZLE MOTIONS (8) ====================
+  {
+    id: 'puzzle-tile-swap',
+    name: 'Match-3 Tile Swap & Invalid Bounce',
+    nameVi: 'Đổi Ô Match-3 (Vòng Cung & Bật Lại)',
+    description: 'Hoán đổi 2 ô theo quỹ đạo vòng cung mượt + nâng nhẹ lúc kéo, và hiệu ứng cụng bật trả về nếu nước đi không hợp lệ.',
+    category: 'puzzle',
+    estimatedKB: 1.4,
+    params: [
+      { key: 'duration', label: 'Swap Duration', type: 'number', default: 260, min: 120, max: 520, step: 20, unit: 'ms' },
+      { key: 'arcLift', label: 'Arc Curve Lift', type: 'number', default: 16, min: 0, max: 36, step: 2, unit: 'px' },
+      { key: 'liftScale', label: 'Lift Scale', type: 'number', default: 1.14, min: 1.0, max: 1.32, step: 0.02 },
+      { key: 'color', label: 'Primary Tile', type: 'color', default: '#ec4899' },
+      { key: 'color2', label: 'Secondary Tile', type: 'color', default: '#38bdf8' },
+    ],
+    variants: [
+      { name: 'Candy Bouncy', params: { duration: 280, arcLift: 18, liftScale: 1.16, color: '#ec4899', color2: '#38bdf8' } },
+      { name: 'Snappy Pro', params: { duration: 170, arcLift: 8, liftScale: 1.08, color: '#f59e0b', color2: '#22c55e' } },
+      { name: 'Zen Smooth', params: { duration: 360, arcLift: 22, liftScale: 1.12, color: '#a855f7', color2: '#2dd4bf' } },
+    ],
+  },
+  {
+    id: 'puzzle-gravity-cascade',
+    name: 'Gravity Drop & Landing Bounce',
+    nameVi: 'Rơi Trọng Lực & Nảy Đáp Đất (Cascade)',
+    description: 'Các ô mới rơi từ trên xuống lệch nhịp theo cột (stagger), chạm đất nén dẹt (squash) rồi bật nảy đàn hồi cực đã mắt.',
+    category: 'puzzle',
+    estimatedKB: 1.3,
+    params: [
+      { key: 'dropHeight', label: 'Drop Height', type: 'number', default: 165, min: 60, max: 280, step: 15, unit: 'px' },
+      { key: 'duration', label: 'Fall + Bounce', type: 'number', default: 520, min: 240, max: 900, step: 20, unit: 'ms' },
+      { key: 'staggerMs', label: 'Column Stagger', type: 'number', default: 55, min: 0, max: 140, step: 5, unit: 'ms' },
+      { key: 'landSquash', label: 'Landing Squash', type: 'number', default: 1.2, min: 1.04, max: 1.4, step: 0.02 },
+    ],
+    variants: [
+      { name: 'Juicy Gem Drop', params: { dropHeight: 175, duration: 520, staggerMs: 55, landSquash: 1.22 } },
+      { name: 'Fast Arcade Fall', params: { dropHeight: 140, duration: 320, staggerMs: 28, landSquash: 1.14 } },
+      { name: 'Heavy Jelly Plop', params: { dropHeight: 200, duration: 680, staggerMs: 70, landSquash: 1.34 } },
+    ],
+  },
+  {
+    id: 'puzzle-tile-merge',
+    name: '2048 / Merge-2 Elastic Fusion',
+    nameVi: 'Hợp Nhất Nâng Cấp Ô (2048 / Merge)',
+    description: 'Hai ô giống nhau hút mạnh vào tâm, lóe vòng sáng hợp nhất và bung nảy vượt cỡ (overshoot) sang cấp cao hơn.',
+    category: 'puzzle',
+    estimatedKB: 1.3,
+    params: [
+      { key: 'pullMs', label: 'Pull-In Speed', type: 'number', default: 160, min: 80, max: 360, step: 20, unit: 'ms' },
+      { key: 'popScale', label: 'Merge Pop', type: 'number', default: 1.34, min: 1.1, max: 1.6, step: 0.02 },
+      { key: 'glowColor', label: 'Fusion Flash', type: 'color', default: '#facc15' },
+    ],
+    variants: [
+      { name: '2048 Snappy', params: { pullMs: 140, popScale: 1.28, glowColor: '#facc15' } },
+      { name: 'Magic Fusion', params: { pullMs: 220, popScale: 1.42, glowColor: '#c084fc' } },
+      { name: 'Neon Merge', params: { pullMs: 160, popScale: 1.36, glowColor: '#38bdf8' } },
+    ],
+  },
+  {
+    id: 'puzzle-hint-wiggle',
+    name: 'Smart Idle Hint Wiggle & Glow',
+    nameVi: 'Gợi Ý Nước Đi Rung Lắc (Idle Hint)',
+    description: 'Ô gợi ý định kỳ nhảy nhẹ, lắc lôi cuốn và phát vòng sáng dịu sau vài giây người chơi suy nghĩ — tự nhiên, không gây rối mắt.',
+    category: 'puzzle',
+    estimatedKB: 1.0,
+    params: [
+      { key: 'wiggleDeg', label: 'Wiggle Angle', type: 'number', default: 10, min: 3, max: 22, step: 1, unit: '°' },
+      { key: 'hopPx', label: 'Hop Height', type: 'number', default: 8, min: 0, max: 20, step: 1, unit: 'px' },
+      { key: 'cycleSec', label: 'Repeat Cycle', type: 'number', default: 2.2, min: 1.0, max: 4.5, step: 0.2, unit: 's' },
+      { key: 'glowColor', label: 'Hint Halo', type: 'color', default: '#fde047' },
+    ],
+    variants: [
+      { name: 'Friendly Hint', params: { wiggleDeg: 10, hopPx: 8, cycleSec: 2.2, glowColor: '#fde047' } },
+      { name: 'Urgent Match', params: { wiggleDeg: 15, hopPx: 12, cycleSec: 1.3, glowColor: '#fb7185' } },
+      { name: 'Subtle Shimmer', params: { wiggleDeg: 5, hopPx: 4, cycleSec: 2.8, glowColor: '#38bdf8' } },
+    ],
+  },
+  {
+    id: 'puzzle-drag-snap',
+    name: 'Block Drag Lift & Magnetic Grid Snap',
+    nameVi: 'Nhấc Khối & Hít Vào Ô Lưới (Drag & Snap)',
+    description: 'Chuẩn game Block Blast / Tangram / Xếp hình: nhấc khối nổi bóng đổ, hiện bóng mờ vị trí hít rồi khóa chặt vào ô lưới cực gọn.',
+    category: 'puzzle',
+    estimatedKB: 1.4,
+    params: [
+      { key: 'liftScale', label: 'Drag Lift Scale', type: 'number', default: 1.14, min: 1.02, max: 1.3, step: 0.02 },
+      { key: 'snapMs', label: 'Snap Time', type: 'number', default: 220, min: 80, max: 450, step: 20, unit: 'ms' },
+      { key: 'tiltDeg', label: 'Drag Tilt', type: 'number', default: 6, min: 0, max: 16, step: 1, unit: '°' },
+      { key: 'color', label: 'Block Color', type: 'color', default: '#6366f1' },
+    ],
+    variants: [
+      { name: 'Block Blast Pop', params: { liftScale: 1.15, snapMs: 200, tiltDeg: 6, color: '#6366f1' } },
+      { name: 'Wood Tangram', params: { liftScale: 1.08, snapMs: 160, tiltDeg: 3, color: '#d97706' } },
+      { name: 'Neon Jigsaw', params: { liftScale: 1.2, snapMs: 260, tiltDeg: 9, color: '#ec4899' } },
+    ],
+  },
+  {
+    id: 'puzzle-invalid-shake',
+    name: 'Invalid Move Reject Shake',
+    nameVi: 'Lắc Ngang Từ Chối Nước Đi Sai',
+    description: 'Rung lắc ngang giảm chấn kèm viền chớp đỏ ngắn cho game Wordle, Sudoku, Ô chữ hoặc đặt khối không vừa.',
+    category: 'puzzle',
+    estimatedKB: 0.9,
+    params: [
+      { key: 'amplitude', label: 'Shake Distance', type: 'number', default: 12, min: 4, max: 26, step: 1, unit: 'px' },
+      { key: 'duration', label: 'Duration', type: 'number', default: 360, min: 160, max: 650, step: 20, unit: 'ms' },
+      { key: 'flashColor', label: 'Error Border', type: 'color', default: '#ef4444' },
+    ],
+    variants: [
+      { name: 'Wordle Classic', params: { amplitude: 11, duration: 360, flashColor: '#ef4444' } },
+      { name: 'Subtle Nudge', params: { amplitude: 6, duration: 240, flashColor: '#f59e0b' } },
+      { name: 'Hard Lock', params: { amplitude: 18, duration: 440, flashColor: '#e11d48' } },
+    ],
+  },
+  {
+    id: 'puzzle-board-wave',
+    name: 'Radial Board Domino Ripple',
+    nameVi: 'Sóng Lan Tỏa Toàn Bảng (Domino Wave)',
+    description: 'Bấm vào bất kỳ ô nào để tạo làn sóng bật nảy & lóe sáng lan tỏa hình tròn khắp bảng — cực đã khi nổ bom hoặc qua màn!',
+    category: 'puzzle',
+    estimatedKB: 1.4,
+    params: [
+      { key: 'waveSpeedMs', label: 'Ring Delay', type: 'number', default: 65, min: 20, max: 140, step: 5, unit: 'ms' },
+      { key: 'popScale', label: 'Wave Pop', type: 'number', default: 1.24, min: 1.06, max: 1.45, step: 0.02 },
+      { key: 'liftPx', label: 'Wave Lift', type: 'number', default: 10, min: 0, max: 24, step: 1, unit: 'px' },
+      { key: 'color', label: 'Ripple Flash', type: 'color', default: '#38bdf8' },
+    ],
+    variants: [
+      { name: 'Water Ripple', params: { waveSpeedMs: 70, popScale: 1.22, liftPx: 10, color: '#38bdf8' } },
+      { name: 'Bomb Shock', params: { waveSpeedMs: 40, popScale: 1.35, liftPx: 16, color: '#fb923c' } },
+      { name: 'Victory Shimmer', params: { waveSpeedMs: 85, popScale: 1.2, liftPx: 8, color: '#facc15' } },
+    ],
+  },
+  {
+    id: 'puzzle-combo-banner',
+    name: 'Juicy Combo Stamp Banner',
+    nameVi: 'Biểu Ngữ Combo Bùng Nổ (Sweet! x5)',
+    description: 'Chữ khen thưởng (NICE / SWEET / AMAZING / UNBELIEVABLE) đập mạnh vào màn hình theo độ đàn hồi xoay nhẹ rồi bay vút đi.',
+    category: 'puzzle',
+    estimatedKB: 1.2,
+    params: [
+      { key: 'popScale', label: 'Slam Overshoot', type: 'number', default: 1.32, min: 1.08, max: 1.65, step: 0.02 },
+      { key: 'tiltDeg', label: 'Playful Tilt', type: 'number', default: -6, min: -16, max: 16, step: 1, unit: '°' },
+      { key: 'duration', label: 'Hold & Exit', type: 'number', default: 950, min: 450, max: 1800, step: 50, unit: 'ms' },
+      { key: 'color', label: 'Primary Color', type: 'color', default: '#facc15' },
+    ],
+    variants: [
+      { name: 'Candy Gold', params: { popScale: 1.34, tiltDeg: -6, duration: 950, color: '#facc15' } },
+      { name: 'Hyper Pink', params: { popScale: 1.44, tiltDeg: 7, duration: 850, color: '#f472b6' } },
+      { name: 'Clean EdTech', params: { popScale: 1.18, tiltDeg: -2, duration: 1050, color: '#34d399' } },
+    ],
+  },
+
   // ==================== OBJECT MOTION & GAME FEEL (5) ====================
   {
     id: 'squash-stretch',
@@ -262,7 +415,8 @@ export const JUICE_BY_ID: Record<string, JuicePreset> = Object.fromEntries(
 );
 
 export const JUICE_CATEGORIES: Array<{ id: JuiceCategory | 'all'; labelVi: string }> = [
-  { id: 'all', labelVi: 'Tất cả (12)' },
+  { id: 'all', labelVi: 'Tất cả (20)' },
+  { id: 'puzzle', labelVi: 'Puzzle 2D (8)' },
   { id: 'motion', labelVi: 'Chuyển động & Lực' },
   { id: 'hud', labelVi: 'UI & HUD Game' },
   { id: 'screen', labelVi: 'Hậu kỳ màn hình' },

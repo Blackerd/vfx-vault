@@ -26,6 +26,140 @@ export function generateJuiceSnippet(
   }
 
   switch (preset.id) {
+    case 'puzzle-tile-swap':
+      return format === 'react'
+        ? `import { triggerTileSwap } from '@vfx-vault/core';
+
+// Swap 2 adjacent Match-3 tiles in a curved arc (or bounce back on invalid move!)
+triggerTileSwap(tileARef.current, tileBRef.current, {
+  dx: 72, dy: 0,
+  duration: ${p.duration},
+  arcLift: ${p.arcLift},
+  liftScale: ${p.liftScale},
+  invalid: false, // set true to play invalid move bounce-back!
+});`
+        : `/** Standalone Match-3 Curved Arc Swap + Invalid Bounce-Back (0 dependencies) */
+export function swapTiles(elA, elB, dx, dy, invalid = false) {
+  if (invalid) {
+    elA.animate([
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: \`translate(\${dx * 0.42}px, \${dy * 0.42}px) scale(${p.liftScale})\`, offset: 0.42 },
+      { transform: 'translate(0,0) scale(1)' },
+    ], { duration: ${Math.round(Number(p.duration) * 1.15)}, easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)' });
+    elB.animate([
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: \`translate(\${-dx * 0.42}px, \${-dy * 0.42}px) scale(0.95)\`, offset: 0.42 },
+      { transform: 'translate(0,0) scale(1)' },
+    ], { duration: ${Math.round(Number(p.duration) * 1.15)}, easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)' });
+    return;
+  }
+  elA.animate([
+    { transform: 'translate(0,0) scale(1)' },
+    { transform: \`translate(\${dx * 0.5}px, \${dy * 0.5 - ${p.arcLift}}px) scale(${p.liftScale})\`, offset: 0.5 },
+    { transform: \`translate(\${dx}px, \${dy}px) scale(1)\` },
+  ], { duration: ${p.duration}, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  elB.animate([
+    { transform: 'translate(0,0) scale(1)' },
+    { transform: \`translate(\${-dx * 0.5}px, \${-dy * 0.5 + ${Math.round(Number(p.arcLift) * 0.6)}}px) scale(0.92)\`, offset: 0.5 },
+    { transform: \`translate(\${-dx}px, \${-dy}px) scale(1)\` },
+  ], { duration: ${p.duration}, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}`;
+
+    case 'puzzle-gravity-cascade':
+      return `/** Standalone 2D Puzzle Gravity Drop + Staggered Squash Landing (0 dependencies) */
+export function dropTileWithBounce(el, colIndex = 0) {
+  const sq = ${p.landSquash}, invSq = ${(1 / Math.sqrt(Number(p.landSquash))).toFixed(3)};
+  return el.animate([
+    { transform: 'translateY(-${p.dropHeight}px) scale(0.92, 1.12)', opacity: 0 },
+    { transform: 'translateY(-${Math.round(Number(p.dropHeight) * 0.65)}px) scale(0.94, 1.08)', opacity: 1, offset: 0.14 },
+    { transform: \`translateY(0px) scale(\${sq}, \${invSq})\`, opacity: 1, offset: 0.58 },
+    { transform: \`translateY(-14px) scale(\${invSq}, \${sq})\`, opacity: 1, offset: 0.76 },
+    { transform: 'translateY(0px) scale(1.06, 0.95)', opacity: 1, offset: 0.89 },
+    { transform: 'translateY(0px) scale(1, 1)', opacity: 1 },
+  ], { duration: ${p.duration}, delay: colIndex * ${p.staggerMs}, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+}`;
+
+    case 'puzzle-tile-merge':
+      return `/** Standalone 2048 / Merge-2 Elastic Fusion Pop (0 dependencies) */
+export function playTileMerge(mergedEl) {
+  return mergedEl.animate([
+    { transform: 'scale(0.68)', boxShadow: '0 0 0 0 ${p.glowColor}' },
+    { transform: 'scale(${p.popScale})', boxShadow: '0 0 32px ${p.glowColor}', offset: 0.38 },
+    { transform: 'scale(0.94)', boxShadow: '0 0 12px ${p.glowColor}66', offset: 0.72 },
+    { transform: 'scale(1)', boxShadow: '0 0 0 0 transparent' },
+  ], { duration: ${Number(p.pullMs) + 260}, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}`;
+
+    case 'puzzle-hint-wiggle':
+      return `/* Pure CSS Idle Hint Wiggle + Halo Pulse (0 KB JS!) */
+@keyframes puzzle-hint-wiggle {
+  0%, 58%, 100% { transform: translateY(0) rotate(0deg) scale(1); box-shadow: 0 0 0 0 transparent; }
+  66% { transform: translateY(-${p.hopPx}px) rotate(-${p.wiggleDeg}deg) scale(1.08); box-shadow: 0 0 22px ${p.glowColor}cc; }
+  74% { transform: translateY(-${p.hopPx}px) rotate(${p.wiggleDeg}deg) scale(1.1); box-shadow: 0 0 26px ${p.glowColor}; }
+  82% { transform: translateY(-${Math.round(Number(p.hopPx) * 0.5)}px) rotate(-${Math.round(Number(p.wiggleDeg) * 0.6)}deg) scale(1.05); }
+  90% { transform: translateY(0) rotate(${Math.round(Number(p.wiggleDeg) * 0.3)}deg) scale(1.02); }
+}
+.puzzle-hint-tile {
+  animation: puzzle-hint-wiggle ${p.cycleSec}s ease-in-out infinite;
+}`;
+
+    case 'puzzle-drag-snap':
+      return `/** Standalone Block Drag Lift + Magnetic Grid Snap Lock-In (0 dependencies) */
+export function onBlockPickup(el) {
+  el.style.transition = 'transform 120ms ease-out, box-shadow 120ms ease-out';
+  el.style.transform = 'scale(${p.liftScale}) rotate(${p.tiltDeg}deg)';
+  el.style.boxShadow = '0 22px 38px rgba(0,0,0,0.45)';
+}
+export function onBlockSnap(el) {
+  el.style.boxShadow = '';
+  return el.animate([
+    { transform: 'scale(${p.liftScale}) rotate(${p.tiltDeg}deg)' },
+    { transform: 'scale(1.12, 0.88) rotate(0deg)', offset: 0.45 },
+    { transform: 'scale(0.97, 1.03)', offset: 0.78 },
+    { transform: 'scale(1, 1)' },
+  ], { duration: ${p.snapMs}, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+}`;
+
+    case 'puzzle-invalid-shake':
+      return `/** Standalone Wordle / Sudoku Invalid Move Horizontal Shake (0 dependencies) */
+export function rejectMoveShake(el) {
+  const a = ${p.amplitude};
+  return el.animate([
+    { transform: 'translateX(0)', boxShadow: '0 0 0 0 transparent' },
+    { transform: \`translateX(\${-a}px)\`, boxShadow: '0 0 0 2px ${p.flashColor}', offset: 0.18 },
+    { transform: \`translateX(\${a * 0.85}px)\`, boxShadow: '0 0 0 2px ${p.flashColor}', offset: 0.38 },
+    { transform: \`translateX(\${-a * 0.6}px)\`, boxShadow: '0 0 0 2px ${p.flashColor}aa', offset: 0.58 },
+    { transform: \`translateX(\${a * 0.35}px)\`, offset: 0.78 },
+    { transform: 'translateX(0)', boxShadow: '0 0 0 0 transparent' },
+  ], { duration: ${p.duration}, easing: 'ease-out' });
+}`;
+
+    case 'puzzle-board-wave':
+      return `/** Standalone Radial Board Domino Ripple Wave (0 dependencies) */
+export function rippleBoardFrom(tiles, originRow, originCol) {
+  for (const t of tiles) {
+    const dist = Math.hypot(t.row - originRow, t.col - originCol);
+    t.el.animate([
+      { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 transparent' },
+      { transform: 'translateY(-${p.liftPx}px) scale(${p.popScale})', boxShadow: '0 0 22px ${p.color}99', offset: 0.38 },
+      { transform: 'translateY(2px) scale(0.95)', offset: 0.72 },
+      { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 transparent' },
+    ], { duration: 420, delay: Math.round(dist * ${p.waveSpeedMs}), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  }
+}`;
+
+    case 'puzzle-combo-banner':
+      return `/** Standalone Juicy Combo Stamp Banner (0 dependencies) */
+export function showComboStamp(el) {
+  return el.animate([
+    { transform: 'scale(0.35) rotate(${Number(p.tiltDeg) * 2}deg)', opacity: 0 },
+    { transform: 'scale(${p.popScale}) rotate(${p.tiltDeg}deg)', opacity: 1, offset: 0.24 },
+    { transform: 'scale(0.96) rotate(${p.tiltDeg}deg)', opacity: 1, offset: 0.42 },
+    { transform: 'scale(1.02) rotate(${p.tiltDeg}deg)', opacity: 1, offset: 0.74 },
+    { transform: 'translateY(-28px) scale(1.12) rotate(${p.tiltDeg}deg)', opacity: 0 },
+  ], { duration: ${p.duration}, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+}`;
+
     case 'squash-stretch':
       return format === 'react'
         ? `// Drop-in React Squash & Stretch handler (0 dependency!)
