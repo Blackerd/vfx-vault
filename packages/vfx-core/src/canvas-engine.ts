@@ -45,6 +45,8 @@ export interface VFXEngineOptions {
   autoLoop?: boolean;
   /** Clear canvas before each frame (default true; set false when sharing canvas with game) */
   clearEachFrame?: boolean;
+  /** Lock logical width/height instead of reading CSS getBoundingClientRect (essential for CSS-scaled/rotated 16:9 game stages!) */
+  fixedSize?: boolean;
 }
 
 const QUALITY_SCALE: Record<VFXQuality, number> = {
@@ -273,6 +275,7 @@ export class VFXEngine {
   public timeScale = 1;
   public quality: VFXQuality;
   public clearEachFrame: boolean;
+  public fixedSize: boolean;
 
   private readonly pool: ParticlePool;
   private readonly activeEffects: ActiveEffect[] = [];
@@ -298,6 +301,7 @@ export class VFXEngine {
     this.maxDpr = options.maxDpr ?? 2;
     this.quality = options.quality ?? 'high';
     this.clearEachFrame = options.clearEachFrame ?? true;
+    this.fixedSize = options.fixedSize ?? false;
     this.width = options.width ?? 600;
     this.height = options.height ?? 400;
 
@@ -342,10 +346,20 @@ export class VFXEngine {
 
   public syncCanvasSize(): void {
     if (!this.canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
+    if (this.fixedSize) {
+      this.dpr = dpr;
+      const pw = Math.max(1, Math.round(this.width * dpr));
+      const ph = Math.max(1, Math.round(this.height * dpr));
+      if (this.canvas.width !== pw || this.canvas.height !== ph) {
+        this.canvas.width = pw;
+        this.canvas.height = ph;
+      }
+      return;
+    }
     const rect = this.canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width || this.canvas.width || this.width));
     const h = Math.max(1, Math.round(rect.height || this.canvas.height || this.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
     this.width = w;
     this.height = h;
     this.dpr = dpr;
